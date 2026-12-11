@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "bazaarflips",
+  "version": "${version}",
+  "name": "Bazaar Flips",
+  "description": "Affiche les meilleurs flips du Bazaar (Hypixel SkyBlock) avec /flips",
+  "environment": "client",
+  "entrypoints": { "client": ["xav.bazaarflips.BazaarFlipsMod"] },
+  "depends": {
+    "fabricloader": ">=0.19.1",
+    "minecraft": ">=26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
