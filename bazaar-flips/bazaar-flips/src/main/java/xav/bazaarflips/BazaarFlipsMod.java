@@ -59,7 +59,7 @@ public class BazaarFlipsMod implements ClientModInitializer {
                 }))));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            if (openMenu) { openMenu = false; mc.setScreen(new FlipsScreen()); }
+            if (openMenu) { openMenu = false; mc.setScreenAndShow(new FlipsScreen()); }
             if (Config.I.trackProfit && mc.player != null) {
                 Config.I.trackedTicks++;
                 if (Config.I.trackedTicks % 1200 == 0) Config.save();
@@ -203,7 +203,24 @@ public class BazaarFlipsMod implements ClientModInitializer {
 
     static void say(String msg) {
         Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> { if (mc.player != null) mc.player.displayClientMessage(Component.literal(msg), false); });
+        mc.execute(() -> { if (mc.player != null) chat(mc, Component.literal(msg)); });
+    }
+
+    /** Envoie un message dans le chat local. Par réflexion: les noms de méthodes changent souvent d'une version à l'autre. */
+    static void chat(Minecraft mc, Component c) {
+        try {
+            Object player = mc.player;
+            player.getClass().getMethod("sendSystemMessage", Component.class).invoke(player, c);
+            return;
+        } catch (Throwable ignored) {}
+        try {
+            Object gui = Minecraft.class.getField("gui").get(mc);
+            Object chat = gui.getClass().getMethod("getChat").invoke(gui);
+            for (String n : new String[]{"addClientSystemMessage", "addMessage"}) {
+                try { chat.getClass().getMethod(n, Component.class).invoke(chat, c); return; }
+                catch (NoSuchMethodException ignored) {}
+            }
+        } catch (Throwable ignored) {}
     }
 
     static String fmt(double v) {
