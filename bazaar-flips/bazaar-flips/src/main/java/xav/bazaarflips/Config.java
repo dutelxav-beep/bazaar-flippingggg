@@ -19,7 +19,9 @@ public class Config {
     public double minHourlyVolume = 200;
     public int top = 10;
     public double taxPct = 1.25;
-    public String mode = "NORMAL"; // NORMAL, NPC (NPC -> Bazaar), REVERSE (Bazaar -> NPC)
+    public String mode = "NORMAL"; // NORMAL, NPC (NPC -> Bazaar), REVERSE (Bazaar -> NPC), FORGE
+    public double maxCost = 0; // prix max par item/craft (0 = illimité)
+    public int forgeMaxHours = 24; // durée max d'un craft Forge (0 = illimité)
 
     // ---- Stats ----
     public double totalProfit = 0;
@@ -52,9 +54,9 @@ public class Config {
     public double tax() { return taxPct / 100.0; }
 
     public static String modeLabel(String m) {
-        return switch (m) { case "NPC" -> "NPC → Bazaar"; case "REVERSE" -> "Bazaar → NPC"; default -> "Normal"; };
+        return switch (m) { case "NPC" -> "NPC → Bazaar"; case "REVERSE" -> "Bazaar → NPC"; case "FORGE" -> "Forge"; case "CRAFT" -> "Craft Bazaar"; default -> "Normal"; };
     }
     public static String nextMode(String m) {
-        return switch (m) { case "NORMAL" -> "NPC"; case "NPC" -> "REVERSE"; default -> "NORMAL"; };
+        return switch (m) { case "NORMAL" -> "NPC"; case "NPC" -> "REVERSE"; case "REVERSE" -> "FORGE"; case "FORGE" -> "CRAFT"; default -> "NORMAL"; };
     }
 }

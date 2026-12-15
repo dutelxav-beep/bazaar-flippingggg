@@ -8,6 +8,8 @@ public class FlipsScreen extends Screen {
     private static final double[] VOLS = {50, 100, 200, 500, 1000};
     private static final int[] TOPS = {5, 10, 15, 20};
     private static final double[] TAXES = {1.25, 1.125, 1.0};
+    private static final double[] COSTS = {0, 100_000, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000};
+    private static final int[] FORGE_HOURS = {4, 12, 24, 48, 0};
 
     private Button profitBtn, timeBtn, rateBtn;
 
@@ -63,9 +65,28 @@ public class FlipsScreen extends Screen {
             c.mode = Config.nextMode(c.mode); b.setMessage(Component.literal("Mode: §e" + Config.modeLabel(c.mode)));
         });
 
+        add(right, y0 + step * 6, w, Component.literal("Forge durée max: §e" + hoursLabel(c.forgeMaxHours)), b -> {
+            int i = 0; for (int k = 0; k < FORGE_HOURS.length; k++) if (FORGE_HOURS[k] == c.forgeMaxHours) i = k;
+            c.forgeMaxHours = FORGE_HOURS[(i + 1) % FORGE_HOURS.length];
+            b.setMessage(Component.literal("Forge durée max: §e" + hoursLabel(c.forgeMaxHours)));
+        });
+
+        add(right, y0 + step * 7, w, Component.literal("Prix max/item: §e" + costLabel(c.maxCost)), b -> {
+            c.maxCost = next(COSTS, c.maxCost); b.setMessage(Component.literal("Prix max/item: §e" + costLabel(c.maxCost)));
+        });
+
         add(width / 2 - 100, y0 + step * 8 + 6, 200, Component.literal("Fermer"), b -> onClose());
         refresh();
     }
+
+    private static String costLabel(double v) {
+        if (v <= 0) return "illimité";
+        if (v >= 1_000_000_000) return (long) (v / 1_000_000_000) + "B";
+        if (v >= 1_000_000) return (long) (v / 1_000_000) + "M";
+        return (long) (v / 1_000) + "k";
+    }
+
+    private static String hoursLabel(int h) { return h == 0 ? "illimité" : h + "h"; }
 
     private static double next(double[] arr, double cur) {
         for (int i = 0; i < arr.length; i++) if (Math.abs(arr[i] - cur) < 1e-9) return arr[(i + 1) % arr.length];
