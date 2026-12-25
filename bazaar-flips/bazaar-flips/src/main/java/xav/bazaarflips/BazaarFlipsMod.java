@@ -45,6 +45,7 @@ public class BazaarFlipsMod implements ClientModInitializer {
     private static long cacheTime = 0;
     private static Map<String, Double> npcSellCache = null; // prix de vente aux NPC (API Hypixel)
     private static boolean openMenu = false;
+    private static boolean openSnipe = false;
 
     @Override
     public void onInitializeClient() {
@@ -58,7 +59,20 @@ public class BazaarFlipsMod implements ClientModInitializer {
                     return 1;
                 }))));
 
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+            var root = ClientCommands.literal("snipe")
+                .executes(ctx -> { Sniper.toggle(); return 1; })
+                .then(ClientCommands.literal("menu").executes(ctx -> { openSnipe = true; return 1; }));
+            for (int i = 1; i <= 5; i++) {
+                final int n = i;
+                root = root.then(ClientCommands.literal(String.valueOf(n)).executes(ctx -> { Sniper.open(n); return 1; }));
+            }
+            dispatcher.register(root);
+        });
+        Sniper.start();
+
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (openSnipe) { openSnipe = false; mc.setScreenAndShow(new SnipeScreen()); }
             if (openMenu) { openMenu = false; mc.setScreenAndShow(new FlipsScreen()); }
             if (Config.I.trackProfit && mc.player != null) {
                 Config.I.trackedTicks++;

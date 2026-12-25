@@ -20,6 +20,10 @@ public class Config {
     public int top = 10;
     public double taxPct = 1.25;
     public String mode = "NORMAL"; // NORMAL, NPC (NPC -> Bazaar), REVERSE (Bazaar -> NPC), FORGE
+    public boolean sniperOn = false;
+    public double snipeMinProfit = 500_000;
+    public double snipeMinDiscount = 15;
+    public double snipeMaxPrice = 0; // 0 = illimité
     public double maxCost = 0; // prix max par item/craft (0 = illimité)
     public int forgeMaxHours = 24; // durée max d'un craft Forge (0 = illimité)
 
