@@ -21,8 +21,8 @@ import java.util.regex.Pattern;
  * en lisant le NBT de chaque item. Aucun achat automatique: c'est toi qui confirmes dans le jeu.
  */
 public class Sniper {
-    record Auction(String uuid, String name, long price, String bytes) {}
-    record Alert(String uuid, String name, long price, long next, long profit) {}
+    record Auction(String uuid, String name, long price, String bytes, long start) {}
+    record Alert(String uuid, String name, long price, long next, long profit, long start) {}
 
     private static final class Data {
         final Set<String> uuids = new HashSet<>();
@@ -81,7 +81,8 @@ public class Sniper {
             d.counts.merge(name, 1, Integer::sum);
             PriorityQueue<Auction> h = d.cheapest.computeIfAbsent(name,
                 k -> new PriorityQueue<>(Comparator.comparingLong(Auction::price).reversed()));
-            h.add(new Auction(uuid, name, o.get("starting_bid").getAsLong(), o.get("item_bytes").getAsString()));
+            h.add(new Auction(uuid, name, o.get("starting_bid").getAsLong(), o.get("item_bytes").getAsString(),
+                o.has("start") ? o.get("start").getAsLong() : 0));
             if (h.size() > KEEP) h.poll(); // enlève le plus cher
         }
     }
@@ -193,7 +194,8 @@ public class Sniper {
                 long profit = (long) (ref * (1 - AH_FEE)) - a.price();
                 if (profit < c.snipeMinProfit) continue;
                 if (c.snipeMaxPrice > 0 && a.price() > c.snipeMaxPrice) continue;
-                found.add(new Alert(a.uuid(), a.name(), a.price(), ref, profit));
+                if (c.snipeMaxAge > 0 && a.start() > 0 && (System.currentTimeMillis() - a.start()) / 1000.0 > c.snipeMaxAge) continue;
+                found.add(new Alert(a.uuid(), a.name(), a.price(), ref, profit, a.start()));
             }
         }
         if (found.isEmpty()) return;
@@ -205,9 +207,18 @@ public class Sniper {
 
         int i = 1;
         for (Alert a : top) {
-            BazaarFlipsMod.say(String.format("§c§l[SNIPE] §f%s §7| §a%s §7(comparables: §e%s§7) §7| §2+%s §7| §b/snipe %d",
-                a.name(), BazaarFlipsMod.fmt(a.price()), BazaarFlipsMod.fmt(a.next()), BazaarFlipsMod.fmt(a.profit()), i++));
+            String msg = String.format("§c§l[SNIPE] §f%s §7| §a%s §7(comparables: §e%s§7) §7| §2+%s §7| %s §7| §e§l[CLIQUE] §b/snipe %d",
+                a.name(), BazaarFlipsMod.fmt(a.price()), BazaarFlipsMod.fmt(a.next()), BazaarFlipsMod.fmt(a.profit()), ageLabel(a.start()), i++);
+            BazaarFlipsMod.sayClickable(msg, "/viewauction " + a.uuid());
         }
+    }
+
+    /** Âge de l'annonce au moment de l'alerte (inclut le retard de l'API). */
+    static String ageLabel(long start) {
+        if (start <= 0) return "§7âge ?";
+        long sec = Math.max(0, (System.currentTimeMillis() - start) / 1000);
+        String color = sec <= 45 ? "§a" : sec <= 90 ? "§e" : "§c";
+        return color + (sec >= 120 ? (sec / 60) + " min" : sec + "s");
     }
 
     /** /snipe N: ouvre l'écran d'achat de la Nième alerte (/viewauction). Tu confirmes l'achat toi-même. */

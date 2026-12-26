@@ -14,6 +14,8 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -363,6 +365,24 @@ public class BazaarFlipsMod implements ClientModInitializer {
     static void say(String msg) {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> { if (mc.player != null) chat(mc, Component.literal(msg)); });
+    }
+
+    /** Message cliquable: un clic exécute la commande (ex: /viewauction <uuid>). Si l'API des clics a changé, affiche le message normal. */
+    static void sayClickable(String msg, String command) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            if (mc.player == null) return;
+            Component out = Component.literal(msg);
+            try {
+                Class<?> evClass = Class.forName("net.minecraft.network.chat.ClickEvent");
+                Class<?> runCmd = Class.forName("net.minecraft.network.chat.ClickEvent$RunCommand");
+                Object ev = runCmd.getConstructor(String.class).newInstance(command);
+                Object style = Style.class.getMethod("withClickEvent", evClass).invoke(Style.EMPTY, ev);
+                MutableComponent mc2 = Component.literal(msg);
+                out = mc2.withStyle((Style) style);
+            } catch (Throwable ignored) {}
+            chat(mc, out);
+        });
     }
 
     /** Envoie un message dans le chat local. Par réflexion: les noms de méthodes changent souvent d'une version à l'autre. */

@@ -7,11 +7,13 @@ import net.minecraft.network.chat.Component;
 public class SnipeScreen extends Screen {
     private static final double[] PROFITS = {100_000, 250_000, 500_000, 1_000_000, 5_000_000};
     private static final double[] DISCOUNTS = {10, 15, 20, 30, 40};
+    private static final double[] AGES = {0, 30, 60, 120, 300};
     private static final double[] MAXES = {0, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000};
 
     public SnipeScreen() { super(Component.literal("Auction Sniper")); }
 
     private static String onOff(boolean b) { return b ? "§aON" : "§cOFF"; }
+    private static String age(double v) { return v <= 0 ? "illimité" : (int) v + "s"; }
     private static String max(double v) { return v <= 0 ? "illimité" : BazaarFlipsMod.fmt(v); }
 
     private static double next(double[] arr, double cur) {
@@ -43,7 +45,10 @@ public class SnipeScreen extends Screen {
         add(x, y0 + step * 4, w, Component.literal("Prix max: §e" + max(c.snipeMaxPrice)), b -> {
             c.snipeMaxPrice = next(MAXES, c.snipeMaxPrice); b.setMessage(Component.literal("Prix max: §e" + max(c.snipeMaxPrice)));
         });
-        add(x, y0 + step * 5 + 6, w, Component.literal("Fermer"), b -> onClose());
+        add(x, y0 + step * 5, w, Component.literal("Âge max annonce: §e" + age(c.snipeMaxAge)), b -> {
+            c.snipeMaxAge = next(AGES, c.snipeMaxAge); b.setMessage(Component.literal("Âge max annonce: §e" + age(c.snipeMaxAge)));
+        });
+        add(x, y0 + step * 6 + 6, w, Component.literal("Fermer"), b -> onClose());
     }
 
     @Override

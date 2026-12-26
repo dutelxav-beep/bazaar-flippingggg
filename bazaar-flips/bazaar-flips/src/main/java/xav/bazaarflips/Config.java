@@ -24,6 +24,7 @@ public class Config {
     public double snipeMinProfit = 500_000;
     public double snipeMinDiscount = 15;
     public double snipeMaxPrice = 0; // 0 = illimité
+    public double snipeMaxAge = 0;   // secondes, 0 = illimité
     public double maxCost = 0; // prix max par item/craft (0 = illimité)
     public int forgeMaxHours = 24; // durée max d'un craft Forge (0 = illimité)
 
